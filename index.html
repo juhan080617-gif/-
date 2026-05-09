@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>할일 관리</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 48px 16px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 480px;
+      padding: 32px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #4f8ef7;
+    }
+
+    button.add-btn {
+      padding: 10px 18px;
+      background: #4f8ef7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.add-btn:hover {
+      background: #3a7ae0;
+    }
+
+    .count {
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+      animation: fadeIn 0.2s ease;
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    li .index {
+      font-size: 0.85rem;
+      color: #bbb;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    li .task-text {
+      flex: 1;
+      font-size: 1rem;
+      color: #333;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    li.done .task-text {
+      text-decoration: line-through;
+      color: #bbb;
+    }
+
+    li .del-btn {
+      background: none;
+      border: none;
+      color: #ddd;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: color 0.15s;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    li .del-btn:hover {
+      color: #f55;
+    }
+
+    .empty {
+      text-align: center;
+      color: #ccc;
+      padding: 32px 0;
+      font-size: 0.95rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 할일 관리</h1>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="할일을 입력하세요..." />
+      <button class="add-btn" onclick="addTask()">추가</button>
+    </div>
+    <div class="count" id="count"></div>
+    <ul id="taskList"></ul>
+    <div class="empty" id="empty">할일이 없습니다.</div>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function render() {
+      const list = document.getElementById('taskList');
+      const empty = document.getElementById('empty');
+      const count = document.getElementById('count');
+
+      list.innerHTML = '';
+      tasks.forEach((task, i) => {
+        const li = document.createElement('li');
+        if (task.done) li.classList.add('done');
+
+        li.innerHTML = `
+          <span class="index">${i + 1}.</span>
+          <span class="task-text" onclick="toggleTask(${i})">${task.name}</span>
+          <button class="del-btn" onclick="deleteTask(${i})">✕</button>
+        `;
+        list.appendChild(li);
+      });
+
+      const remaining = tasks.filter(t => !t.done).length;
+      count.textContent = tasks.length > 0
+        ? `전체 ${tasks.length}개 · 남은 항목 ${remaining}개`
+        : '';
+      empty.style.display = tasks.length === 0 ? 'block' : 'none';
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const name = input.value.trim();
+      if (!name) return;
+      tasks.push({ name, done: false });
+      input.value = '';
+      input.focus();
+      render();
+    }
+
+    function toggleTask(i) {
+      tasks[i].done = !tasks[i].done;
+      render();
+    }
+
+    function deleteTask(i) {
+      tasks.splice(i, 1);
+      render();
+    }
+
+    document.getElementById('taskInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    render();
+  </script>
+</body>
+</html>
